@@ -42,7 +42,7 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
 
       {!isPublicRoute && (
         <>
-          <CommandPalette />
+          {/* <CommandPalette /> */}
           
           <AssistantShell
             open={assistantOpen}

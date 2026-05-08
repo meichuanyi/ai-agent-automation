@@ -25,6 +25,7 @@ export default function LoginPage() {
             router.replace("/");
         }
     }, [auth, router]);
+
     async function handleLogin(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         setError(null);
@@ -34,8 +35,11 @@ export default function LoginPage() {
         const password = (form.elements.namedItem("password") as HTMLInputElement).value;
 
         try {
-            const res = await fetch(apiUrl(`/auth/login`), {
+            const url = apiUrl(`/auth/login`);
+            
+            const res = await fetch(url, {
                 method: "POST",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, password }),
             });
@@ -43,7 +47,12 @@ export default function LoginPage() {
             const data: { token?: string; error?: string; ok?: boolean } = await res.json();
 
             if ((res.ok || data.ok) && data.token) {
-                login(data.token);
+                try {
+                    login(data.token);
+                } catch (loginError) {
+                    console.error("Login context error:", loginError);
+                    setError("Failed to complete login. Please try again.");
+                }
             } else {
                 setError(data.error || "Login failed");
             }

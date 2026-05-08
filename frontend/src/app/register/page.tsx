@@ -39,6 +39,7 @@ export default function RegisterPage() {
     try {
       const res = await fetch(apiUrl(`/auth/register`), {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
       });
@@ -46,8 +47,13 @@ export default function RegisterPage() {
       const data: { token?: string; error?: string; ok?: boolean } = await res.json();
 
       if ((res.ok || data.ok) && data.token) {
-        // auto-login after register
-        login(data.token);
+        try {
+          // auto-login after register
+          login(data.token);
+        } catch (loginError) {
+          console.error("Login context error:", loginError);
+          setError("Registration successful but login failed. Please try signing in.");
+        }
       } else {
         setError(data.error || "Registration failed");
       }
