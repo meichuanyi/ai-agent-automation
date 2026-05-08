@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import VisualBuilder from "@/components/workflow/visual-builder";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect } from "react";
-import { Save, Play, Plus, Trash2 } from "lucide-react";
+import { Save, Play, Plus, Trash2, ArrowLeft, Sparkles, Zap, Globe, Clock, FileText, GitBranch, ToggleLeft } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -143,17 +143,42 @@ type BackendStepPayload = {
 function getTypeColor(type: StepType) {
   switch (type) {
     case "LLM":
-      return "bg-primary/20 text-primary border-primary/30";
+      return "bg-primary/15 text-primary border-primary/40";
     case "HTTP":
-      return "bg-blue-500/20 text-blue-400 border-blue-500/30";
+      return "bg-status-running/15 text-status-running border-status-running/40";
     case "Delay":
-      return "bg-purple-500/20 text-purple-400 border-purple-500/30";
+      return "bg-accent/15 text-accent border-accent/40";
     case "Tool":
-      return "bg-green-500/20 text-green-400 border-green-500/30";
+      return "bg-status-success/15 text-status-success border-status-success/40";
     case "Document":
-      return "bg-orange-500/20 text-orange-400 border-orange-500/30";
+      return "bg-status-pending/15 text-status-pending border-status-pending/40";
+    case "Condition":
+      return "bg-accent/15 text-accent border-accent/40";
+    case "Switch":
+      return "bg-status-running/15 text-status-running border-status-running/40";
     default:
       return "bg-muted text-muted-foreground";
+  }
+}
+
+function getTypeIcon(type: StepType) {
+  switch (type) {
+    case "LLM":
+      return Sparkles;
+    case "HTTP":
+      return Globe;
+    case "Delay":
+      return Clock;
+    case "Tool":
+      return Zap;
+    case "Document":
+      return FileText;
+    case "Condition":
+      return ToggleLeft;
+    case "Switch":
+      return GitBranch;
+    default:
+      return Zap;
   }
 }
 
@@ -636,68 +661,93 @@ export default function WorkflowBuilderPage() {
   }
   if (loading) {
     return (
-      <div className="flex min-h-screen">
+      <div className="flex min-h-screen bg-background">
         <AppSidebar />
-        <main className="flex-1 pl-64 p-8">
-          <p className="opacity-70">Loading workflow builder…</p>
+        <main className="flex-1 p-8" style={{ paddingLeft: "var(--sidebar-width, 260px)" }}>
+          <div className="glass-card-solid p-8 max-w-3xl mx-auto">
+            <div className="flex items-center gap-4">
+              <div className="size-10 rounded-xl animate-shimmer" />
+              <div className="space-y-2 flex-1">
+                <div className="h-6 w-48 rounded animate-shimmer" />
+                <div className="h-4 w-32 rounded animate-shimmer" />
+              </div>
+            </div>
+          </div>
         </main>
       </div>
     );
   }
   return (
     <AuthGuard>
-      <div className="flex min-h-screen">
+      <div className="flex min-h-screen bg-background">
         <AppSidebar />
 
         <main
           className="flex-1 transition-[padding] duration-300"
-          style={{ paddingLeft: "var(--sidebar-width, 256px)" }}
+          style={{ paddingLeft: "var(--sidebar-width, 260px)" }}
         >
-          <div className="p-8">
-            {/* Header */}
-            <div className="mb-8 flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-bold">Workflow Builder</h1>
-                <p className="mt-2 text-muted-foreground">
-                  Configure workflow steps and execution order
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Workflow ID: {id}
-                </p>
-                <div className="mt-4 flex gap-2">
-                  <Button
-                    variant={builderMode === "list" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setBuilderMode("list")}
-                  >
-                    Step Builder
-                  </Button>
+          <div className="absolute inset-0 bg-gradient-radial pointer-events-none" style={{ paddingLeft: "var(--sidebar-width, 260px)" }} />
 
+          <div className="relative p-8">
+            {/* Header */}
+            <div className="mb-8">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
                   <Button
-                    variant={builderMode === "visual" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setBuilderMode("visual")}
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => router.push(`/workflows/${id}`)}
+                    className="shrink-0"
                   >
-                    Visual Graph
+                    <ArrowLeft className="size-5" />
+                  </Button>
+                  
+                  <div>
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10">
+                        <Sparkles className="size-5 text-primary" />
+                      </div>
+                      <div>
+                        <h1 className="text-xl font-bold tracking-tight">
+                          {workflowName || "Workflow Builder"}
+                        </h1>
+                        <p className="text-xs text-muted-foreground font-mono">
+                          {id}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center rounded-lg border border-border bg-surface-1 p-1">
+                    <Button
+                      variant={builderMode === "list" ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => setBuilderMode("list")}
+                      className="h-7 px-3 text-xs"
+                    >
+                      Steps
+                    </Button>
+                    <Button
+                      variant={builderMode === "visual" ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => setBuilderMode("visual")}
+                      className="h-7 px-3 text-xs"
+                    >
+                      Visual
+                    </Button>
+                  </div>
+
+                  <Button variant="outline" size="sm" className="gap-2">
+                    <Save className="size-4" />
+                    Draft
+                  </Button>
+                  <Button size="sm" onClick={saveWorkflow} className="gap-2">
+                    <Play className="size-4" />
+                    Save
                   </Button>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="outline"
-                  onClick={() => router.push(`/workflows/${id}`)}
-                >
-                  ← Back to Workflow
-                </Button>
-                <Button variant="outline">
-                  <Save className="mr-2 size-4" />
-                  Save Draft
-                </Button>
-                <Button onClick={saveWorkflow}>
-                  <Play className="mr-2 size-4" />
-                  Save
-                </Button>
               </div>
             </div>
 
@@ -717,7 +767,9 @@ export default function WorkflowBuilderPage() {
             {builderMode === "list" && (
               <div className="mx-auto max-w-3xl space-y-4">
                 <AnimatePresence initial={false}>
-                  {steps.map((step, index) => (
+                  {steps.map((step, index) => {
+                    const TypeIcon = getTypeIcon(step.type);
+                    return (
                     <motion.div
                       key={step.id}
                       layout
@@ -726,9 +778,8 @@ export default function WorkflowBuilderPage() {
                       exit={{ opacity: 0, y: -12, scale: 0.98 }}
                       transition={{ duration: 0.2, ease: "easeOut" }}
                     >
-                      <Card
-                        key={step.id}
-                        className="p-6 transition-shadow hover:shadow-lg"
+                      <div
+                        className="glass-card-solid p-6 hover:border-primary/30 transition-all duration-300"
                         onClick={() => {
                           const validStepType = (
                             ["LLM", "HTTP", "Tool", "Delay"].includes(step.type)
@@ -766,77 +817,81 @@ export default function WorkflowBuilderPage() {
                           });
                         }}
                       >
-                        <div className="mb-4 flex items-center justify-between">
+                        <div className="mb-5 flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <motion.span
-                              layout
-                              className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
-                            >
-                              {index + 1}
-                            </motion.span>
-                            <Badge
-                              variant="outline"
-                              className={getTypeColor(step.type)}
-                            >
-                              {step.type}
-                            </Badge>
+                            <div className={`flex size-10 items-center justify-center rounded-xl ${getTypeColor(step.type).split(' ')[0]}`}>
+                              <TypeIcon className={`size-5 ${getTypeColor(step.type).split(' ')[1]}`} />
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs text-muted-foreground font-mono">
+                                  Step {index + 1}
+                                </span>
+                                <Badge
+                                  variant="outline"
+                                  className={`text-[10px] uppercase tracking-wider ${getTypeColor(step.type)}`}
+                                >
+                                  {step.type}
+                                </Badge>
+                              </div>
+                              <p className="text-sm font-medium mt-0.5">{step.name}</p>
+                            </div>
                           </div>
 
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="text-destructive"
-                            onClick={() => removeStep(step.id)}
+                            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeStep(step.id);
+                            }}
                           >
                             <Trash2 className="size-4" />
                           </Button>
                         </div>
 
-                        <div className="space-y-4">
-                          {/* Step Type */}
-                          <div>
-                            <Label>Step Type</Label>
-                            <Select
-                              value={step.type}
-                              onValueChange={(v) =>
-                                updateStep(step.id, {
-                                  type: v as StepType,
-                                })
-                              }
-                            >
-                              <SelectTrigger className="mt-1.5">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="LLM">LLM</SelectItem>
-                                <SelectItem value="HTTP">
-                                  HTTP Request
-                                </SelectItem>
-                                <SelectItem value="Delay">Delay</SelectItem>
-                                <SelectItem value="Tool">Tool</SelectItem>
-                                <SelectItem value="Document">
-                                  Document Query
-                                </SelectItem>
-                                <SelectItem value="Condition">
-                                  Condition
-                                </SelectItem>
-                                <SelectItem value="Switch">Switch</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
+                        <div className="space-y-4 pt-4 border-t border-border/50">
+                          <div className="grid grid-cols-2 gap-4">
+                            {/* Step Type */}
+                            <div>
+                              <Label className="text-xs text-muted-foreground">Step Type</Label>
+                              <Select
+                                value={step.type}
+                                onValueChange={(v) =>
+                                  updateStep(step.id, {
+                                    type: v as StepType,
+                                  })
+                                }
+                              >
+                                <SelectTrigger className="mt-1.5 bg-surface-1">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="LLM">LLM</SelectItem>
+                                  <SelectItem value="HTTP">HTTP Request</SelectItem>
+                                  <SelectItem value="Delay">Delay</SelectItem>
+                                  <SelectItem value="Tool">Tool</SelectItem>
+                                  <SelectItem value="Document">Document Query</SelectItem>
+                                  <SelectItem value="Condition">Condition</SelectItem>
+                                  <SelectItem value="Switch">Switch</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
 
-                          {/* Step Name */}
-                          <div>
-                            <Label>Step Name</Label>
-                            <Input
-                              className="mt-1.5"
-                              value={step.name}
-                              onChange={(e) =>
-                                updateStep(step.id, {
-                                  name: e.target.value,
-                                })
-                              }
-                            />
+                            {/* Step Name */}
+                            <div>
+                              <Label className="text-xs text-muted-foreground">Step Name</Label>
+                              <Input
+                                className="mt-1.5 bg-surface-1"
+                                value={step.name}
+                                onChange={(e) =>
+                                  updateStep(step.id, {
+                                    name: e.target.value,
+                                  })
+                                }
+                              />
+                            </div>
                           </div>
 
                           {/* Tools */}

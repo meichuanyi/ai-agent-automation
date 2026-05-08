@@ -10,6 +10,7 @@ import {
   ScrollText,
   Clock12,
   ChevronLeft,
+  Sparkles,
 } from "lucide-react";
 import { UserProfileMenu } from "@/components/user-profile-menu";
 import { cn } from "@/lib/utils";
@@ -29,7 +30,7 @@ const navItems = [
   { name: "Logs", href: "/logs", icon: ScrollText },
 ];
 
-const SIDEBAR_EXPANDED = 256;
+const SIDEBAR_EXPANDED = 260;
 const SIDEBAR_COLLAPSED = 72;
 
 export function AppSidebar() {
@@ -48,37 +49,43 @@ export function AppSidebar() {
     <motion.aside
       animate={{ width: collapsed ? SIDEBAR_COLLAPSED : SIDEBAR_EXPANDED }}
       transition={{ duration: 0.25, ease: "easeInOut" }}
-      className="fixed left-0 top-0 z-30 h-screen border-r border-border bg-sidebar"
+      className="fixed left-0 top-0 z-30 h-screen border-r border-sidebar-border bg-sidebar"
     >
       <div className="flex h-full flex-col">
         {/* Header */}
-        <div className="flex h-16 items-center justify-between border-b border-border px-4">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary">
-              <Workflow className="size-5 text-primary-foreground" />
+        <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
+          <Link href="/" className="flex items-center gap-3">
+            <div className="relative flex size-9 items-center justify-center rounded-xl bg-primary hover-glow-cyan transition-all duration-300">
+              <Sparkles className="size-5 text-primary-foreground" />
+              <div className="absolute inset-0 rounded-xl bg-primary/20 blur-md -z-10" />
             </div>
 
             <AnimatePresence>
               {!collapsed && (
-                <motion.span
+                <motion.div
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -8 }}
-                  className="text-lg font-semibold text-sidebar-foreground"
+                  className="flex flex-col"
                 >
-                  AI Workflows
-                </motion.span>
+                  <span className="text-base font-semibold text-sidebar-foreground tracking-tight">
+                    AI Workflows
+                  </span>
+                  <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+                    Automation Platform
+                  </span>
+                </motion.div>
               )}
             </AnimatePresence>
           </Link>
 
           <button
             onClick={() => setCollapsed((v) => !v)}
-            className="rounded-md p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-accent"
+            className="flex items-center justify-center size-7 rounded-lg text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
           >
             <ChevronLeft
               className={cn(
-                "size-4 transition-transform",
+                "size-4 transition-transform duration-200",
                 collapsed && "rotate-180",
               )}
             />
@@ -86,7 +93,22 @@ export function AppSidebar() {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 space-y-1 p-2">
+        <nav className="flex-1 space-y-1 p-3">
+          <AnimatePresence>
+            {!collapsed && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="px-3 py-2"
+              >
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Navigation
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           {navItems.map((item) => {
             const isActive =
               pathname === item.href ||
@@ -97,13 +119,27 @@ export function AppSidebar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
                   isActive
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                    ? "bg-sidebar-accent text-primary"
+                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
                 )}
               >
-                <item.icon className="size-4 shrink-0" />
+                {/* Active indicator */}
+                {isActive && (
+                  <motion.div
+                    layoutId="activeIndicator"
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-primary"
+                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                  />
+                )}
+
+                <item.icon 
+                  className={cn(
+                    "size-[18px] shrink-0 transition-colors",
+                    isActive && "text-primary"
+                  )} 
+                />
 
                 <AnimatePresence>
                   {!collapsed && (
@@ -118,20 +154,35 @@ export function AppSidebar() {
                     </motion.span>
                   )}
                 </AnimatePresence>
+
+                {/* Hover glow effect for active items */}
+                {isActive && (
+                  <div className="absolute inset-0 rounded-xl bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                )}
               </Link>
             );
           })}
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-border p-3 space-y-3">
-          {!collapsed && (
-            <>
-              <div className="text-xs text-muted-foreground px-2">Support</div>
-
-              <ReportIssueDialog />
-            </>
-          )}
+        <div className="border-t border-sidebar-border p-3 space-y-3">
+          <AnimatePresence>
+            {!collapsed && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="space-y-3"
+              >
+                <div className="px-3">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Support
+                  </span>
+                </div>
+                <ReportIssueDialog />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <UserProfileMenu collapsed={!!collapsed} />
         </div>
