@@ -16,15 +16,28 @@ export function GlassCard({
   className,
   ...props
 }: GlassCardProps) {
+  const glowStyle =
+    glow === "primary"
+      ? "0 0 20px rgba(167, 107, 207, 0.3), 0 0 40px rgba(167, 107, 207, 0.15)"
+      : glow === "accent"
+        ? "0 0 20px rgba(88, 126, 207, 0.3), 0 0 40px rgba(88, 126, 207, 0.15)"
+        : glow === "success"
+          ? "0 0 20px rgba(103, 194, 58, 0.3), 0 0 40px rgba(103, 194, 58, 0.15)"
+          : glow === "destructive"
+            ? "0 0 20px rgba(238, 92, 123, 0.3), 0 0 40px rgba(238, 92, 123, 0.15)"
+            : "none";
+
   return (
     <div
       className={cn(
         "glass rounded-lg p-6",
         hoverable && "glass-hover",
-        glow !== "none" && `glow-${glow}`,
         interactive && "cursor-pointer",
         className
       )}
+      style={{
+        boxShadow: glowStyle !== "none" ? glowStyle : undefined,
+      }}
       {...props}
     >
       {children}

@@ -23,19 +23,23 @@ export function StatCard({
   color = "primary",
   loading = false,
 }: StatCardProps) {
-  const colorClasses = {
-    primary: "glow-primary",
-    success: "glow-success",
-    warning: "border-yellow-500/20",
-    destructive: "glow-destructive",
-  };
+  const glowStyle =
+    color === "primary"
+      ? "0 0 20px rgba(167, 107, 207, 0.3), 0 0 40px rgba(167, 107, 207, 0.15)"
+      : color === "success"
+        ? "0 0 20px rgba(103, 194, 58, 0.3), 0 0 40px rgba(103, 194, 58, 0.15)"
+        : color === "destructive"
+          ? "0 0 20px rgba(238, 92, 123, 0.3), 0 0 40px rgba(238, 92, 123, 0.15)"
+          : "none";
 
   return (
     <div
       className={cn(
-        "glass rounded-lg p-6 hover-glow transition-all duration-300",
-        colorClasses[color]
+        "glass rounded-lg p-6 hover-glow transition-all duration-300"
       )}
+      style={{
+        boxShadow: glowStyle,
+      }}
     >
       <div className="flex items-start justify-between">
         <div className="flex-1">
