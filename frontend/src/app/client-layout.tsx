@@ -8,6 +8,7 @@ import { ToastProvider } from "@/hooks/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 import { AssistantShell } from "@/components/assistant/assistant-shell";
 import { AssistantProvider } from "@/context/assistant-context";
+import { CommandPalette } from "@/components/ui/command-palette";
 import { Analytics } from "@vercel/analytics/next";
 import { usePathname } from "next/navigation";
 import { AuthGuard } from "@/components/auth/auth-guard";
@@ -41,6 +42,8 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
 
       {!isPublicRoute && (
         <>
+          <CommandPalette />
+          
           <AssistantShell
             open={assistantOpen}
             onClose={() => setAssistantOpen(false)}
@@ -49,7 +52,7 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
           {!assistantOpen && (
             <button
               onClick={() => setAssistantOpen(true)}
-              className="fixed bottom-6 right-6 z-40 rounded-full bg-primary px-4 py-3 text-primary-foreground shadow-lg hover:opacity-90 transition"
+              className="fixed bottom-6 right-6 z-40 rounded-full bg-primary px-4 py-3 text-primary-foreground shadow-lg hover:opacity-90 transition glow-primary"
             >
               💬 Help
             </button>

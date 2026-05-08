@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Card } from "@/components/ui/card";
+import { GlassCard } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
+import { StatusIndicator } from "@/components/ui/status-indicator";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -138,9 +140,11 @@ export default function AgentsPage() {
           <div className="p-8">
             <div className="mb-8 flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold">AI Agents</h1>
-                <p className="mt-2 text-muted-foreground">
-                  Manage your AI agents and their configurations
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-transparent">
+                  AI Agents
+                </h1>
+                <p className="mt-3 text-base text-muted-foreground">
+                  Create, manage, and configure your AI agents
                 </p>
               </div>
 
@@ -153,50 +157,42 @@ export default function AgentsPage() {
               <p className="opacity-60">No agents created yet.</p>
             ) : (
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {agents.map(
-                  (agent) => (
-                    console.log(agent),
-                    (
-                      <Card
-                        key={agent._id}
-                        className="p-6"
-                        onClick={() =>
-                          setContext({
-                            page: "agents",
-                            agentId: agent._id,
-                            agentName: agent.name,
-                            model: agent.config?.model,
-                            temperature: agent.config?.temperature,
-                          })
-                        }
-                      >
-                        <div className="mb-4 flex items-start justify-between">
-                          <div className="flex size-12 items-center justify-center rounded-lg bg-primary/10">
-                            <Cpu className="size-6 text-primary" />
-                          </div>
+                {agents.map((agent) => (
+                  <GlassCard
+                    key={agent._id}
+                    interactive
+                    glow="primary"
+                    onClick={() =>
+                      setContext({
+                        page: "agents",
+                        agentId: agent._id,
+                        agentName: agent.name,
+                        model: agent.config?.model,
+                        temperature: agent.config?.temperature,
+                      })
+                    }
+                  >
+                    <div className="mb-4 flex items-start justify-between">
+                      <div className="flex size-12 items-center justify-center rounded-lg bg-primary/20 glow-primary">
+                        <Cpu className="size-6 text-primary" />
+                      </div>
 
-                          <Badge
-                            className={
-                              agent.status === "active"
-                                ? "bg-success/20 text-success border-success/30"
-                                : "bg-muted text-muted-foreground"
-                            }
-                          >
-                            {agent.status ?? "idle"}
-                          </Badge>
-                        </div>
+                      <StatusIndicator 
+                        status={agent.status === "active" ? "running" : "idle"} 
+                        size="sm"
+                      />
+                    </div>
 
-                        <h3 className="text-lg font-semibold">{agent.name}</h3>
+                    <h3 className="text-lg font-semibold text-foreground">{agent.name}</h3>
 
-                        <Badge
-                          variant="outline"
-                          className={`mt-2 ${getProviderColor(agent.config?.provider)}`}
-                        >
-                          {agent.config?.provider ?? "unknown"} •{" "}
-                          {agent.config?.model ?? "default"}
-                        </Badge>
+                    <Badge
+                      variant="outline"
+                      className={`mt-3 ${getProviderColor(agent.config?.provider)}`}
+                    >
+                      {agent.config?.provider ?? "unknown"} • {agent.config?.model ?? "default"}
+                    </Badge>
 
-                        <div className="mt-4 space-y-3 border-t border-border pt-4">
+                    <div className="mt-4 space-y-3 border-t border-border/30 pt-4">
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-muted-foreground">Model</span>
                             <span className="font-mono text-xs">
@@ -250,10 +246,10 @@ export default function AgentsPage() {
                             <Trash2 className="size-4" />
                           </Button>
                         </div>
-                      </Card>
-                    )
-                  ),
-                )}
+                      </GlassCard>
+                    ))}
+              </div>
+            )}
               </div>
             )}
           </div>

@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Card } from "@/components/ui/card";
+import { GlassCard } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
+import { StatusIndicator } from "@/components/ui/status-indicator";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -188,13 +190,15 @@ export default function TasksPage() {
         >
           <div className="p-8">
             <div className="mb-8">
-              <h1 className="text-3xl font-bold">Task Executions</h1>
-              <p className="mt-2 text-muted-foreground">
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-transparent">
+                Task Executions
+              </h1>
+              <p className="mt-3 text-base text-muted-foreground">
                 View and manage workflow execution history
               </p>
             </div>
 
-            <Card className="mb-6 p-4">
+            <GlassCard className="mb-6 p-4" hoverable={false}>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -204,14 +208,14 @@ export default function TasksPage() {
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
-            </Card>
+            </GlassCard>
 
-            <Card className="overflow-hidden">
+            <GlassCard className="overflow-hidden p-0" hoverable={false}>
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-border bg-muted/50">
-                      <th className="p-4 text-left text-sm font-medium text-muted-foreground">
+                    <tr className="border-b border-border/30 bg-gradient-to-r from-primary/5 to-blue-500/5">
+                      <th className="p-4 text-left text-sm font-semibold text-foreground">
                         Task ID
                       </th>
                       <th className="p-4 text-left text-sm font-medium text-muted-foreground">
@@ -244,7 +248,7 @@ export default function TasksPage() {
                         return (
                           <tr
                             key={task._id}
-                            className="border-b border-border transition-colors hover:bg-accent/50"
+                            className="border-b border-border/30 transition-colors hover:bg-primary/5 hover:border-primary/30"
                           >
                             <td className="p-4">
                               <Link
@@ -350,7 +354,7 @@ export default function TasksPage() {
                   </PaginationContent>
                 </Pagination>
               )}
-            </Card>
+            </GlassCard>
           </div>
         </main>
       </div>

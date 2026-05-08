@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Card } from "@/components/ui/card";
+import { GlassCard } from "@/components/ui/glass-card";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -165,9 +166,11 @@ export default function LogsPage() {
           <div className="p-8">
             <div className="mb-6 flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold">System Logs</h1>
-                <p className="mt-1 text-muted-foreground">
-                  Execution and worker events
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-transparent">
+                  System Logs
+                </h1>
+                <p className="mt-3 text-base text-muted-foreground">
+                  Real-time execution and worker events
                 </p>
               </div>
 
@@ -191,20 +194,20 @@ export default function LogsPage() {
               </div>
             </div>
 
-            <Card className="overflow-hidden bg-black p-0">
-              <div className="flex items-center justify-between border-b border-border bg-muted/20 px-4 py-2">
+            <GlassCard className="overflow-hidden p-0" glow="primary" hoverable={false}>
+              <div className="flex items-center justify-between border-b border-border/30 bg-gradient-to-r from-primary/5 to-blue-500/5 px-6 py-3">
                 <div className="flex items-center gap-2">
-                  <div className="size-3 rounded-full bg-destructive" />
-                  <div className="size-3 rounded-full bg-warning" />
-                  <div className="size-3 rounded-full bg-success" />
+                  <div className="size-2.5 rounded-full bg-destructive" />
+                  <div className="size-2.5 rounded-full bg-warning" />
+                  <div className="size-2.5 rounded-full bg-success" />
                 </div>
                 <span className="font-mono text-xs text-muted-foreground">
-                  logs.txt
+                  system.log
                 </span>
               </div>
 
               <div
-                className="overflow-y-auto bg-black p-6"
+                className="overflow-y-auto bg-card/30 backdrop-blur-sm p-6"
                 style={{ height: "calc(100vh - 300px)" }}
               >
                 <div className="space-y-1 font-mono text-sm">
@@ -238,7 +241,7 @@ export default function LogsPage() {
                   <div ref={bottomRef} />
                 </div>
               </div>
-            </Card>
+            </GlassCard>
           </div>
         </main>
       </div>

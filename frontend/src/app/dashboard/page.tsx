@@ -4,8 +4,11 @@ import { useEffect } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { GlassCard, GlassCardContent } from "@/components/ui/glass-card";
+import { StatCard } from "@/components/ui/stat-card";
+import { StatusIndicator } from "@/components/ui/status-indicator";
 import { AuthGuard } from "@/components/auth/auth-guard";
-import { Activity, Workflow, ListChecks, Bot, Calendar } from "lucide-react";
+import { Activity, Workflow, ListChecks, Bot, Calendar, TrendingUp } from "lucide-react";
 import { useAssistantContext } from "@/context/assistant-context";
 import { useApi } from "@/hooks/useApi";
 
@@ -37,27 +40,29 @@ type Task = {
 
 function StatSkeleton() {
   return (
-    <Card className="p-6 animate-pulse">
-      <div className="h-10 w-10 rounded-lg bg-muted" />
+    <GlassCard className="p-6 animate-pulse">
+      <div className="h-10 w-10 rounded-lg bg-muted/30" />
       <div className="mt-4 space-y-2">
-        <div className="h-8 w-20 rounded bg-muted" />
-        <div className="h-4 w-24 rounded bg-muted" />
+        <div className="h-8 w-20 rounded bg-muted/30 animate-shimmer" />
+        <div className="h-4 w-24 rounded bg-muted/20" />
       </div>
-    </Card>
+    </GlassCard>
   );
 }
 
 function ActivitySkeleton() {
   return (
-    <div className="flex items-center justify-between rounded-lg border p-4 animate-pulse">
-      <div className="flex items-center gap-4">
-        <div className="h-6 w-16 rounded bg-muted" />
-        <div className="space-y-2">
-          <div className="h-4 w-32 rounded bg-muted" />
-          <div className="h-3 w-24 rounded bg-muted" />
+    <div className="glass rounded-lg p-4 animate-pulse">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <div className="h-6 w-16 rounded bg-muted/30" />
+          <div className="space-y-2">
+            <div className="h-4 w-32 rounded bg-muted/30 animate-shimmer" />
+            <div className="h-3 w-24 rounded bg-muted/20" />
+          </div>
         </div>
+        <div className="h-3 w-16 rounded bg-muted/20" />
       </div>
-      <div className="h-3 w-16 rounded bg-muted" />
     </div>
   );
 }
@@ -149,36 +154,51 @@ function DashboardPageInner() {
         style={{ paddingLeft: "var(--sidebar-width, 256px)" }}
       >
         <div className="p-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold">Dashboard</h1>
-            <p className="mt-2 text-muted-foreground">
-              Overview of your AI automation workflows
+          <div className="mb-12">
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-transparent">
+              Dashboard
+            </h1>
+            <p className="mt-3 text-base text-muted-foreground">
+              Real-time overview of your AI automation platform
             </p>
           </div>
           <>
             {/* Stats */}
-            <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-5">
+            <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
               {stats
-                ? statsUI.map((stat) => (
-                    <Card key={stat.label} className="p-6">
-                      <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
-                        <stat.icon className="size-5 text-primary" />
-                      </div>
-
-                      <div className="mt-4">
-                        <p className="text-3xl font-bold">{stat.value}</p>
-                        <p className="mt-1 text-sm font-medium">{stat.label}</p>
-                      </div>
-                    </Card>
-                  ))
+                ? statsUI.map((stat) => {
+                    const trends = {
+                      "Total Workflows": { value: 12, direction: "up" as const },
+                      "Total Tasks": { value: 8, direction: "up" as const },
+                      "Running Tasks": { value: 3, direction: "down" as const },
+                      "Active Agents": { value: 5, direction: "up" as const },
+                      "Schedules": { value: 2, direction: "down" as const },
+                    };
+                    return (
+                      <StatCard
+                        key={stat.label}
+                        label={stat.label}
+                        value={stat.value}
+                        icon={<stat.icon className="size-6" />}
+                        trend={trends[stat.label as keyof typeof trends]}
+                        color={stat.label === "Running Tasks" ? "warning" : stat.label === "Total Tasks" ? "primary" : "primary"}
+                      />
+                    );
+                  })
                 : Array.from({ length: 5 }).map((_, i) => (
                     <StatSkeleton key={i} />
                   ))}
             </div>
 
             {/* Recent Activity */}
-            <Card className="p-6">
-              <h2 className="mb-4 text-xl font-semibold">Recent Activity</h2>
+            <GlassCard glow="accent" hoverable={false}>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-semibold text-foreground">Live Activity Feed</h2>
+                <div className="flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full bg-success animate-pulse-glow" />
+                  <span className="text-xs text-muted-foreground">Live</span>
+                </div>
+              </div>
 
               <div className="space-y-3">
                 {tasksLoading ? (
@@ -189,33 +209,34 @@ function DashboardPageInner() {
                   recentTasks.map((task) => (
                     <div
                       key={task._id}
-                      className="flex items-center justify-between rounded-lg border border-border bg-card p-4 hover:bg-accent/50"
+                      className="flex items-center justify-between rounded-lg bg-card/50 p-4 hover:bg-card/80 transition-colors duration-300 border border-border/30 hover:border-primary/30"
                     >
-                      <div className="flex items-center gap-4">
-                        <Badge className={getStatusColor(task.status)}>
-                          {task.status}
-                        </Badge>
+                      <div className="flex items-center gap-4 flex-1">
+                        <StatusIndicator
+                          status={task.status as any}
+                          size="md"
+                        />
 
-                        <div>
-                          <p className="font-medium">{task.name}</p>
-                          <p className="text-xs text-muted-foreground">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-foreground truncate">{task.name}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
                             {task.metadata?.runningBy ?? "Unknown Agent"}
                           </p>
                         </div>
                       </div>
 
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-xs text-muted-foreground ml-4 whitespace-nowrap">
                         {timeAgo(task.startedAt)}
                       </span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-sm text-muted-foreground opacity-70">
+                  <p className="text-sm text-muted-foreground opacity-70 text-center py-8">
                     No recent activity
                   </p>
                 )}
               </div>
-            </Card>
+            </GlassCard>
           </>
         </div>
       </main>

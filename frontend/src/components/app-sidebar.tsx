@@ -48,13 +48,13 @@ export function AppSidebar() {
     <motion.aside
       animate={{ width: collapsed ? SIDEBAR_COLLAPSED : SIDEBAR_EXPANDED }}
       transition={{ duration: 0.25, ease: "easeInOut" }}
-      className="fixed left-0 top-0 z-30 h-screen border-r border-border bg-sidebar"
+      className="fixed left-0 top-0 z-30 h-screen border-r border-border/50 bg-sidebar glass"
     >
       <div className="flex h-full flex-col">
         {/* Header */}
-        <div className="flex h-16 items-center justify-between border-b border-border px-4">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary">
+        <div className="flex h-16 items-center justify-between border-b border-border/30 px-4">
+          <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-primary glow-primary">
               <Workflow className="size-5 text-primary-foreground" />
             </div>
 
@@ -97,10 +97,10 @@ export function AppSidebar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-300",
                   isActive
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                    ? "bg-gradient-to-r from-primary/20 to-primary/10 text-primary glow-primary/30"
+                    : "text-sidebar-foreground/70 hover:bg-primary/10 hover:text-primary hover:glow-primary/20",
                 )}
               >
                 <item.icon className="size-4 shrink-0" />
@@ -124,7 +124,7 @@ export function AppSidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-border p-3 space-y-3">
+        <div className="border-t border-border/30 p-3 space-y-3">
           {!collapsed && (
             <>
               <div className="text-xs text-muted-foreground px-2">Support</div>

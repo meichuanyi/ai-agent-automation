@@ -4,7 +4,9 @@ import { useEffect, useState, FormEvent } from "react";
 import Link from "next/link";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Card } from "@/components/ui/card";
+import { GlassCard } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
+import { StatusIndicator } from "@/components/ui/status-indicator";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { Button } from "@/components/ui/button";
 import { useAssistantContext } from "@/context/assistant-context";
@@ -192,9 +194,11 @@ export default function WorkflowsPage() {
           <div className="p-8">
             <div className="mb-8 flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold">Workflows</h1>
-                <p className="mt-2 text-muted-foreground">
-                  Manage your AI automation workflows
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-transparent">
+                  Workflows
+                </h1>
+                <p className="mt-3 text-base text-muted-foreground">
+                  Design, manage, and monitor your AI automation workflows
                 </p>
               </div>
 
@@ -220,40 +224,48 @@ export default function WorkflowsPage() {
             </div>
 
             {loading ? (
-              <p className="opacity-70">Loading workflows...</p>
+              <div className="flex items-center justify-center py-12">
+                <p className="text-muted-foreground">Loading workflows...</p>
+              </div>
             ) : (
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {workflows.map((workflow) => (
-                  <Card key={workflow._id} className="p-6">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <Link
-                          href={`/workflows/${workflow._id}`}
-                          className="text-lg font-semibold hover:text-primary"
-                        >
-                          {workflow.name}
-                        </Link>
+                  <Link key={workflow._id} href={`/workflows/${workflow._id}`}>
+                    <GlassCard
+                      interactive
+                      glow={
+                        workflow.status === "running"
+                          ? "primary"
+                          : workflow.status === "failed"
+                            ? "destructive"
+                            : "accent"
+                      }
+                      className="h-full"
+                    >
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-lg font-semibold text-foreground truncate">
+                            {workflow.name}
+                          </h3>
+                          {workflow.description && (
+                            <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
+                              {workflow.description}
+                            </p>
+                          )}
+                        </div>
 
-                        {workflow.description && (
-                          <p className="mt-2 text-sm text-muted-foreground">
-                            {workflow.description}
-                          </p>
-                        )}
-                      </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild onClick={(e) => e.preventDefault()}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 ml-2"
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
 
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                          >
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-
-                        <DropdownMenuContent align="end">
-                          <Link href={`/workflows/${workflow._id}/builder`}>
+                          <DropdownMenuContent align="end">
                             <DropdownMenuItem
                               onClick={(e) => {
                                 e.preventDefault();
@@ -261,34 +273,31 @@ export default function WorkflowsPage() {
                                 setEditingWorkflow(workflow);
                               }}
                             >
-                              Edit Workflow Details
+                              Edit Details
                             </DropdownMenuItem>
-                          </Link>
-                          <DropdownMenuItem
-                            className="text-destructive"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              handleDeleteWorkflow(workflow._id);
-                            }}
-                          >
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between">
-                      <Badge className={getStatusColor(workflow.status)}>
-                        {workflow.status}
-                      </Badge>
-
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Bot className="size-4" />
-                        <span>{getAgentName(workflow.agentId)}</span>
+                            <DropdownMenuItem
+                              className="text-destructive"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleDeleteWorkflow(workflow._id);
+                              }}
+                            >
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
-                    </div>
-                  </Card>
+
+                      <div className="flex items-center justify-between pt-4 border-t border-border/30">
+                        <StatusIndicator status={workflow.status as any} size="sm" />
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Bot className="size-4" />
+                          <span className="truncate">{getAgentName(workflow.agentId)}</span>
+                        </div>
+                      </div>
+                    </GlassCard>
+                  </Link>
                 ))}
               </div>
             )}
