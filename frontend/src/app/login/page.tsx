@@ -40,9 +40,9 @@ export default function LoginPage() {
                 body: JSON.stringify({ email, password }),
             });
 
-            const data: { token?: string; error?: string } = await res.json();
+            const data: { token?: string; error?: string; ok?: boolean } = await res.json();
 
-            if (res.ok && data.token) {
+            if ((res.ok || data.ok) && data.token) {
                 login(data.token);
             } else {
                 setError(data.error || "Login failed");

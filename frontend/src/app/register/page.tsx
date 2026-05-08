@@ -43,15 +43,14 @@ export default function RegisterPage() {
         body: JSON.stringify({ name, email, password }),
       });
 
-      const data: { token?: string; error?: string } = await res.json();
+      const data: { token?: string; error?: string; ok?: boolean } = await res.json();
 
-      if (!res.ok || !data.token) {
+      if ((res.ok || data.ok) && data.token) {
+        // auto-login after register
+        login(data.token);
+      } else {
         setError(data.error || "Registration failed");
-        return;
       }
-
-      // auto-login after register
-      login(data.token);
     } catch (err) {
       console.error("Register error:", err);
       setError("Something went wrong. Please try again.");
