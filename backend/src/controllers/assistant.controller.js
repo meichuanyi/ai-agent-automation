@@ -1,5 +1,5 @@
 const axios = require("axios");
-const groq = require("../services/groq.service");
+const getGroqClient = require("../services/groq.service");
 const { OpenAI } = require("openai");
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const SystemSettings = require("../models/systemSettings.model");
@@ -67,6 +67,11 @@ async function sendChat(provider, modelOverride, messages) {
 
       case "groq": {
         const model = modelOverride || "llama-3.1-8b-instant";
+        const groq = getGroqClient();
+
+        if (!groq) {
+          throw new Error("Groq API key not configured");
+        }
 
         const completion = await groq.chat.completions.create({
           model,
